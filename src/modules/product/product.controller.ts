@@ -87,7 +87,7 @@ export const productController = {
         return res.status(403).json({ message: 'Supplier profile not found' });
       }
 
-      const product = await productService.updateProduct(id, profile._id!.toString(), req.body);
+      const product = await productService.updateProduct(id as string, profile._id!.toString(), req.body);
       if (!product) {
         return res.status(404).json({ success: false, message: 'Product not found or not owned by you' });
       }
@@ -107,7 +107,7 @@ export const productController = {
         return res.status(403).json({ message: 'Supplier profile not found' });
       }
 
-      const result = await productService.deleteProduct(id, profile._id!.toString());
+      const result = await productService.deleteProduct(id as string, profile._id!.toString());
       if (!result) {
         return res.status(404).json({ success: false, message: 'Product not found or not owned by you' });
       }
