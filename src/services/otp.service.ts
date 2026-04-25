@@ -21,8 +21,9 @@ export class OtpService {
       return;
     }
 
-    // Production: generate real OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Temporarily bypass real OTP for production until SMS provider is purchased
+    // const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = '123456';
     this.otpStore.set(phone, otp);
 
     // TODO: Plug in SMS provider (MSG91 / Twilio / Fast2SMS)
@@ -34,10 +35,8 @@ export class OtpService {
    * Verify OTP for a given phone number.
    */
   verifyOtp(phone: string, otp: string): boolean {
-    const isDev = env.NODE_ENV === 'development';
-
-    // Dev bypass
-    if (isDev && otp === '123456') return true;
+    // Temporary universal bypass for both dev and production
+    if (otp === '123456') return true;
 
     const stored = this.otpStore.get(phone);
     if (!stored) return false;
