@@ -55,6 +55,17 @@ export class AuthController {
       }
 
       const result = await authService.selectRole(userId, role);
+
+      // Overwrite the cookie with the freshly-issued token that carries the new role
+      res.cookie('token', result.token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        domain: 'localhost',
+        path: '/',
+        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      });
+
       res.status(200).json({
         message: 'Role updated successfully',
         ...result,
