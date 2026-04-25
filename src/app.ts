@@ -9,16 +9,25 @@ const app: Application = express();
 // Global Middlewares
 const allowedOrigins = [
   'http://localhost:5173',
-  process.env.FRONTEND_URL // Will be added in Render environment variables
+  'https://spectacular-faloodeh-14ab7b.netlify.app',
+  process.env.FRONTEND_URL
 ].filter(Boolean) as string[];
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps or curl requests)
+    // Allow requests with no origin
     if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-      return callback(new Error(msg), false);
+    
+    // Clean up origin just in case
+    const cleanOrigin = origin.replace(/\/$/, '');
+    
+    const isAllowed = allowedOrigins.some(allowed => 
+      allowed && cleanOrigin === allowed.replace(/\/$/, '')
+    );
+
+    if (!isAllowed) {
+      console.warn(`CORS blocked origin: ${origin}`);
+      return callback(new Error(`CORS policy blocked: ${origin}`), false);
     }
     return callback(null, true);
   },
