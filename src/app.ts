@@ -7,13 +7,34 @@ import routes from './routes';
 const app: Application = express();
 
 // Global Middlewares
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.FRONTEND_URL // Will be added in Render environment variables
+].filter(Boolean) as string[];
+
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
   credentials: true,
 }));
 app.use(cookieParser());
 app.use(express.json());
 app.use(morgan('dev')); // Add morgan logger
+
+// Base route
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'AMJStar Backend API is running! 🚀',
+    docs: 'Endpoints are available under /api',
+  });
+});
 
 // Main Routes
 app.use('/api', routes);
