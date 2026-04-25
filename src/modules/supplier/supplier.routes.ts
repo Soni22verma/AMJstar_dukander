@@ -4,7 +4,8 @@ import {
   selectTier, 
   submitKYC, 
   getSupplierProfile,
-  verifySupplier 
+  verifySupplier,
+  saveDraft
 } from './supplier.controller';
 import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 import { validate } from '../../middlewares/validate.middleware';
@@ -21,6 +22,7 @@ const router = Router();
 router.post('/onboard', requireAuth, requireRole(['supplier']), validate(onboardSupplierSchema), onboardSupplier);
 router.post('/select-tier', requireAuth, requireRole(['supplier']), validate(selectTierSchema), selectTier);
 router.post('/kyc', requireAuth, requireRole(['supplier']), validate(submitKYCSchema), submitKYC);
+router.post('/draft', requireAuth, requireRole(['supplier']), saveDraft);
 router.get('/me', requireAuth, requireRole(['supplier']), getSupplierProfile);
 
 // Admin routes

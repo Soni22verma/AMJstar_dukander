@@ -72,6 +72,47 @@ class EmailService {
       throw new Error('Failed to send verification email');
     }
   }
+
+  async sendSupplierOnboardingEmail(to: string, ownerName: string) {
+    const mailOptions = {
+      from: '"Team AMJ" <noreply@amjstar.com>',
+      to,
+      subject: 'Welcome to AMJ! - Your Onboarding Application Received',
+      html: `
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
+          <h2 style="color: #0f172a;">Hi there ${ownerName},</h2>
+          
+          <p>Welcome to AMJ!</p>
+          
+          <p>Thank you for taking the time to submit your supplier onboarding form. We’ve successfully received your details, and your application is now under initial review.</p>
+          
+          <p>At this stage, your onboarding is <strong>not yet complete</strong>. To ensure quality and trust across our marketplace, the next steps in our onboarding process include:</p>
+          
+          <ul style="list-style-type: disc; padding-left: 20px;">
+            <li>A quick <strong>verification call</strong> from our team</li>
+            <li>A <strong>physical visit</strong> to your business location</li>
+          </ul>
+          
+          <p>These steps help us understand your operations better and maintain a reliable supplier network.</p>
+          
+          <p>Our team will reach out to you shortly to schedule the next steps. In the meantime, if you have any questions or need to update your information, feel free to reply to this email.</p>
+          
+          <p>We’re excited about the possibility of working together and bringing your products onto AMJ.</p>
+          
+          <p style="margin-top: 30px;">Warm regards,<br><strong>Team AMJ</strong></p>
+        </div>
+      `,
+    };
+
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.sendMail(mailOptions);
+      console.log('Supplier onboarding email sent to: %s', to);
+    } catch (error) {
+      console.error('Error sending onboarding email:', error);
+      // Don't throw error here to avoid breaking the onboarding flow if email fails
+    }
+  }
 }
 
 export const emailService = new EmailService();

@@ -20,6 +20,15 @@ export class AdminController {
     }
   }
 
+  async getAllSuppliers(req: Request, res: Response) {
+    try {
+      const suppliers = await adminService.getAllSuppliers();
+      res.status(200).json({ success: true, suppliers });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
   async verifySupplier(req: Request, res: Response) {
     try {
       const id = req.params.id as string;

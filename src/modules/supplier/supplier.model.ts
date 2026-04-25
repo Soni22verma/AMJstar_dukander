@@ -48,7 +48,8 @@ const supplierSchema = new Schema<ISupplier>({
     email: String,
     about: String,
     yearOfEstablishment: String,
-    ownerName: String
+    ownerName: String,
+    isWomenEntrepreneur: { type: Boolean, default: false }
   }
 }, { timestamps: true });
 

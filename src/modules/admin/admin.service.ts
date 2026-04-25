@@ -36,6 +36,12 @@ export class AdminService {
     return Supplier.find({ kycStatus: KYCStatus.PENDING }).populate('userId', 'name phone email');
   }
 
+  async getAllSuppliers() {
+    return Supplier.find({ 
+      kycStatus: { $in: [KYCStatus.PENDING, KYCStatus.VERIFIED] } 
+    }).populate('userId', 'name phone email').sort({ createdAt: -1 });
+  }
+
   async verifySupplier(id: string, status: KYCStatus) {
     const supplier = await Supplier.findById(id);
     if (!supplier) throw new Error('Supplier profile not found');

@@ -28,6 +28,7 @@ export interface IBusinessDetails {
   about?: string;
   yearOfEstablishment?: string;
   ownerName?: string;
+  isWomenEntrepreneur?: boolean;
 }
 
 export interface IOnboardSupplierPayload {

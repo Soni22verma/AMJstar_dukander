@@ -1,6 +1,7 @@
 import { Supplier } from './supplier.model';
 import { SupplierTier, OnboardingStatus, KYCStatus } from './supplier.types';
 import mongoose from 'mongoose';
+import { emailService } from '../../services/email.service';
 
 const TIER_LIMITS = {
   [SupplierTier.FREE]: 5000,
@@ -10,12 +11,19 @@ const TIER_LIMITS = {
 };
 
 export const supplierService = {
-  createProfile: async (userId: string, data: { businessName: string; phone: string }) => {
+  createProfile: async (userId: string, data: { businessName: string; phone: string; ownerName?: string; email?: string; isWomenEntrepreneur?: boolean }) => {
+    const { businessName, phone, ownerName, email, isWomenEntrepreneur } = data;
     return await Supplier.findOneAndUpdate(
       { userId: new mongoose.Types.ObjectId(userId) },
       { 
-        ...data, 
-        onboardingStatus: OnboardingStatus.IN_PROGRESS 
+        $set: {
+          businessName,
+          phone,
+          'businessDetails.ownerName': ownerName,
+          'businessDetails.email': email,
+          'businessDetails.isWomenEntrepreneur': isWomenEntrepreneur,
+          onboardingStatus: OnboardingStatus.IN_PROGRESS 
+        }
       },
       { upsert: true, new: true }
     );
@@ -29,17 +37,34 @@ export const supplierService = {
       { new: true }
     );
   },
-
-  submitKYC: async (userId: string, details: any) => {
+  
+  updateDraft: async (userId: string, details: any) => {
     return await Supplier.findOneAndUpdate(
       { userId: new mongoose.Types.ObjectId(userId) },
+      { $set: { businessDetails: details } }, // Merging at the object level is often enough if details is full
+      { new: true }
+    );
+  },
+
+  submitKYC: async (userId: string, details: any) => {
+    const supplier = await Supplier.findOneAndUpdate(
+      { userId: new mongoose.Types.ObjectId(userId) },
       { 
-        businessDetails: details,
-        kycStatus: KYCStatus.PENDING,
-        onboardingStatus: OnboardingStatus.COMPLETED
+        $set: {
+          businessDetails: details,
+          kycStatus: KYCStatus.PENDING,
+          onboardingStatus: OnboardingStatus.COMPLETED
+        }
       },
       { new: true }
     );
+
+    if (supplier && details.email) {
+      // Send onboarding confirmation email
+      emailService.sendSupplierOnboardingEmail(details.email, details.ownerName || 'Supplier');
+    }
+
+    return supplier;
   },
 
   getProfile: async (userId: string) => {

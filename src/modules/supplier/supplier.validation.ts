@@ -26,6 +26,7 @@ export const submitKYCSchema = z.object({
     pan: z.string().optional(),
     about: z.string().optional(),
     yearOfEstablishment: z.string().optional(),
+    isWomenEntrepreneur: z.boolean().optional(),
   }),
 });
 
