@@ -1,0 +1,48 @@
+import mongoose, { Schema, Document } from 'mongoose';
+import { SupplierTier, KYCStatus, OnboardingStatus, IBusinessDetails } from './supplier.types';
+
+export interface ISupplier extends Document {
+  userId: mongoose.Types.ObjectId;
+  businessName: string;
+  phone: string;
+  tier: SupplierTier;
+  maxProducts: number;
+  kycStatus: KYCStatus;
+  onboardingStatus: OnboardingStatus;
+  isActive: boolean;
+  verifiedByAdmin: boolean;
+  businessDetails?: IBusinessDetails;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const supplierSchema = new Schema<ISupplier>({
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+  businessName: { type: String, required: true },
+  phone: { type: String, required: true },
+  tier: {
+    type: String,
+    enum: Object.values(SupplierTier),
+    default: SupplierTier.FREE
+  },
+  maxProducts: { type: Number, default: 5000 },
+  kycStatus: {
+    type: String,
+    enum: Object.values(KYCStatus),
+    default: KYCStatus.PENDING
+  },
+  onboardingStatus: {
+    type: String,
+    enum: Object.values(OnboardingStatus),
+    default: OnboardingStatus.NOT_STARTED
+  },
+  isActive: { type: Boolean, default: false },
+  verifiedByAdmin: { type: Boolean, default: false },
+  businessDetails: {
+    address: String,
+    gstin: String,
+    pan: String
+  }
+}, { timestamps: true });
+
+export const Supplier = mongoose.model<ISupplier>('Supplier', supplierSchema);

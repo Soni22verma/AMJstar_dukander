@@ -1,0 +1,69 @@
+import { User } from '../user/user.model';
+import { Supplier } from '../supplier/supplier.model';
+import { Product, ProductStatus } from '../product/product.model';
+import { productService } from '../product/product.service';
+import { KYCStatus, OnboardingStatus } from '../supplier/supplier.types';
+import { IAdminStats } from './admin.types';
+
+export class AdminService {
+  async getStats(): Promise<IAdminStats> {
+    const [totalUsers, totalSuppliers, activeUsers] = await Promise.all([
+      User.countDocuments(),
+      Supplier.countDocuments(),
+      User.countDocuments({ isActive: true }),
+    ]);
+
+    return {
+      totalUsers,
+      totalSuppliers,
+      pendingVerifications: await Supplier.countDocuments({ verifiedByAdmin: false }),
+      pendingProducts: await Product.countDocuments({ status: ProductStatus.PENDING }),
+      activeUsers,
+    };
+  }
+
+  async getPendingProducts() {
+    return await Product.find({ status: ProductStatus.PENDING })
+      .populate('supplierId', 'businessName')
+      .sort({ createdAt: -1 });
+  }
+
+  async verifyProduct(productId: string, status: ProductStatus) {
+    return await productService.verifyProduct(productId, status);
+  }
+
+  async getPendingSuppliers() {
+    return Supplier.find({ kycStatus: KYCStatus.PENDING }).populate('userId', 'name phone email');
+  }
+
+  async verifySupplier(id: string, status: KYCStatus) {
+    const supplier = await Supplier.findById(id);
+    if (!supplier) throw new Error('Supplier profile not found');
+
+    supplier.kycStatus = status;
+    supplier.verifiedByAdmin = status === KYCStatus.VERIFIED;
+    
+    if (status === KYCStatus.VERIFIED) {
+      supplier.isActive = true;
+      supplier.onboardingStatus = OnboardingStatus.COMPLETED;
+    }
+
+    await supplier.save();
+    return supplier;
+  }
+
+  async getAllUsers() {
+    return User.find().sort({ createdAt: -1 });
+  }
+
+  async toggleUserStatus(userId: string, isActive: boolean) {
+    const user = await User.findById(userId);
+    if (!user) throw new Error('User not found');
+
+    user.isActive = isActive;
+    await user.save();
+    return user;
+  }
+}
+
+export const adminService = new AdminService();

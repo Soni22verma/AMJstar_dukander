@@ -1,0 +1,29 @@
+import { Router } from 'express';
+import { 
+  onboardSupplier, 
+  selectTier, 
+  submitKYC, 
+  getSupplierProfile,
+  verifySupplier 
+} from './supplier.controller';
+import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
+import { validate } from '../../middlewares/validate.middleware';
+import { 
+  onboardSupplierSchema, 
+  selectTierSchema, 
+  submitKYCSchema, 
+  verifySupplierSchema 
+} from './supplier.validation';
+
+const router = Router();
+
+// Supplier specific routes
+router.post('/onboard', requireAuth, requireRole(['supplier']), validate(onboardSupplierSchema), onboardSupplier);
+router.post('/select-tier', requireAuth, requireRole(['supplier']), validate(selectTierSchema), selectTier);
+router.post('/kyc', requireAuth, requireRole(['supplier']), validate(submitKYCSchema), submitKYC);
+router.get('/me', requireAuth, requireRole(['supplier']), getSupplierProfile);
+
+// Admin routes
+router.patch('/admin/:id/verify', requireAuth, requireRole(['admin']), validate(verifySupplierSchema), verifySupplier);
+
+export default router;

@@ -1,0 +1,33 @@
+import { Router } from 'express';
+import { upload } from '../../utils/cloudinary';
+import { requireAuth } from '../../middlewares/auth.middleware';
+
+const router = Router();
+
+// Single image upload
+router.post('/image', requireAuth, upload.single('image'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+    // multer-storage-cloudinary adds 'path' (the URL) to the file object
+    res.json({ success: true, url: (req.file as any).path });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Multiple image upload
+router.post('/images', requireAuth, upload.array('images', 5), (req, res) => {
+  try {
+    if (!req.files || (req.files as any[]).length === 0) {
+      return res.status(400).json({ success: false, message: 'No files uploaded' });
+    }
+    const urls = (req.files as any[]).map(file => file.path);
+    res.json({ success: true, urls });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+export default router;

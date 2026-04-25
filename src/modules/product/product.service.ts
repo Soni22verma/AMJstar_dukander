@@ -1,0 +1,64 @@
+import { Product, ProductStatus, IProduct } from './product.model';
+import mongoose from 'mongoose';
+
+export const productService = {
+  createProduct: async (supplierId: string, data: Partial<IProduct>) => {
+    return await Product.create({
+      ...data,
+      supplierId: new mongoose.Types.ObjectId(supplierId),
+      status: ProductStatus.PENDING
+    });
+  },
+
+  getSupplierProducts: async (supplierId: string) => {
+    return await Product.find({ 
+      supplierId: new mongoose.Types.ObjectId(supplierId) 
+    }).sort({ createdAt: -1 });
+  },
+
+  getPublicProducts: async (filters: any = {}) => {
+    // Only show approved products to the public
+    return await Product.find({ 
+      status: ProductStatus.APPROVED,
+      ...filters 
+    }).populate('supplierId', 'businessName');
+  },
+
+  // Admin: Approve a product with "0 to 1" batch logic
+  verifyProduct: async (productId: string, status: ProductStatus) => {
+    const product = await Product.findById(productId);
+    if (!product) throw new Error('Product not found');
+
+    product.status = status;
+    await product.save();
+
+    // 0 to 1 APPROACH:
+    // If we just approved a product, check if this supplier now has "Trusted" status
+    if (status === ProductStatus.APPROVED) {
+      const approvedCount = await Product.countDocuments({
+        supplierId: product.supplierId,
+        status: ProductStatus.APPROVED
+      });
+
+      // Threshold: If 2 products are approved, auto-approve the rest of the pending ones
+      if (approvedCount >= 2) {
+        await Product.updateMany(
+          { 
+            supplierId: product.supplierId, 
+            status: ProductStatus.PENDING 
+          },
+          { status: ProductStatus.APPROVED }
+        );
+      }
+    }
+
+    return product;
+  },
+
+  deleteProduct: async (productId: string, supplierId: string) => {
+    return await Product.findOneAndDelete({
+      _id: new mongoose.Types.ObjectId(productId),
+      supplierId: new mongoose.Types.ObjectId(supplierId)
+    });
+  }
+};

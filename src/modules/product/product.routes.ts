@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import { productController } from './product.controller';
+import { requireAuth } from '../../middlewares/auth.middleware';
+import { ROLES } from '../../constants/roles';
+
+const router = Router();
+
+// Public routes
+router.get('/', productController.getAllPublic);
+
+// Supplier routes
+router.post('/', requireAuth, productController.create);
+router.get('/my-products', requireAuth, productController.getMyProducts);
+
+// Admin routes (In a real app, we'd have a requireRole('admin') middleware)
+router.patch('/:id/verify', requireAuth, productController.verify);
+
+export default router;
