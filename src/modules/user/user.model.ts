@@ -5,7 +5,7 @@ export interface IUser extends Document {
   phone: string;
   name?: string;
   email?: string;
-  role: UserRole;
+  role?: UserRole;
   isPhoneVerified: boolean;
   isEmailVerified: boolean;
   isActive: boolean;
@@ -36,7 +36,6 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: Object.values(ROLES),
-      default: ROLES.BUYER,
     },
     isPhoneVerified: {
       type: Boolean,
