@@ -69,6 +69,15 @@ export class AdminController {
     }
   }
 
+  async getAllProducts(req: Request, res: Response) {
+    try {
+      const products = await adminService.getAllProducts();
+      res.status(200).json({ success: true, products });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
   async verifyProduct(req: Request, res: Response) {
     try {
       const id = req.params.id as string;

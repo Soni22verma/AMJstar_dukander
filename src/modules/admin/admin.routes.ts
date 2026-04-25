@@ -17,6 +17,7 @@ router.get('/suppliers/all', adminController.getAllSuppliers);
 router.patch('/suppliers/:id/verify', validate(verifySupplierSchema), adminController.verifySupplier);
 
 router.get('/products/pending', adminController.getPendingProducts);
+router.get('/products/all', adminController.getAllProducts);
 router.patch('/products/:id/verify', adminController.verifyProduct);
 
 router.get('/users', adminController.getAllUsers);

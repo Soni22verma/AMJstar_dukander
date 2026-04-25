@@ -16,7 +16,10 @@ export class AdminService {
     return {
       totalUsers,
       totalSuppliers,
-      pendingVerifications: await Supplier.countDocuments({ verifiedByAdmin: false }),
+      pendingVerifications: await Supplier.countDocuments({ 
+        verifiedByAdmin: false, 
+        onboardingStatus: OnboardingStatus.COMPLETED 
+      }),
       pendingProducts: await Product.countDocuments({ status: ProductStatus.PENDING }),
       activeUsers,
     };
@@ -28,17 +31,27 @@ export class AdminService {
       .sort({ createdAt: -1 });
   }
 
+  async getAllProducts() {
+    return await Product.find({ status: ProductStatus.APPROVED })
+      .populate('supplierId', 'businessName')
+      .sort({ updatedAt: -1 });
+  }
+
   async verifyProduct(productId: string, status: ProductStatus) {
     return await productService.verifyProduct(productId, status);
   }
 
   async getPendingSuppliers() {
-    return Supplier.find({ kycStatus: KYCStatus.PENDING }).populate('userId', 'name phone email');
+    return Supplier.find({ 
+      kycStatus: KYCStatus.PENDING,
+      onboardingStatus: OnboardingStatus.COMPLETED
+    }).populate('userId', 'name phone email');
   }
 
   async getAllSuppliers() {
     return Supplier.find({ 
-      kycStatus: { $in: [KYCStatus.PENDING, KYCStatus.VERIFIED] } 
+      kycStatus: { $in: [KYCStatus.PENDING, KYCStatus.VERIFIED] },
+      onboardingStatus: OnboardingStatus.COMPLETED
     }).populate('userId', 'name phone email').sort({ createdAt: -1 });
   }
 

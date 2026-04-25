@@ -19,7 +19,8 @@ export const productController = {
       const product = await productService.createProduct(profile._id!.toString(), req.body);
       res.status(201).json({ success: true, product });
     } catch (error: any) {
-      res.status(500).json({ success: false, message: error.message });
+      console.error('❌ [Product Creation Error]', error);
+      res.status(500).json({ success: false, message: error.message, details: error.errors });
     }
   },
 
@@ -71,6 +72,46 @@ export const productController = {
       const { status } = req.body;
       const product = await productService.verifyProduct(id as string, status as ProductStatus);
       res.json({ success: true, product });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  },
+
+  update: async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user!.id;
+      const profile = await supplierService.getProfile(userId);
+      
+      if (!profile) {
+        return res.status(403).json({ message: 'Supplier profile not found' });
+      }
+
+      const product = await productService.updateProduct(id, profile._id!.toString(), req.body);
+      if (!product) {
+        return res.status(404).json({ success: false, message: 'Product not found or not owned by you' });
+      }
+      res.json({ success: true, product });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  },
+
+  delete: async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user!.id;
+      const profile = await supplierService.getProfile(userId);
+      
+      if (!profile) {
+        return res.status(403).json({ message: 'Supplier profile not found' });
+      }
+
+      const result = await productService.deleteProduct(id, profile._id!.toString());
+      if (!result) {
+        return res.status(404).json({ success: false, message: 'Product not found or not owned by you' });
+      }
+      res.json({ success: true, message: 'Product deleted successfully' });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
     }

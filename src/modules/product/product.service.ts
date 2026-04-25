@@ -3,10 +3,18 @@ import mongoose from 'mongoose';
 
 export const productService = {
   createProduct: async (supplierId: string, data: Partial<IProduct>) => {
+    // Check if supplier has 4 or more approved products
+    const approvedCount = await Product.countDocuments({
+      supplierId: new mongoose.Types.ObjectId(supplierId),
+      status: ProductStatus.APPROVED
+    });
+
+    const status = approvedCount >= 4 ? ProductStatus.APPROVED : ProductStatus.PENDING;
+
     return await Product.create({
       ...data,
       supplierId: new mongoose.Types.ObjectId(supplierId),
-      status: ProductStatus.PENDING
+      status
     });
   },
 
@@ -44,8 +52,8 @@ export const productService = {
         status: ProductStatus.APPROVED
       });
 
-      // Threshold: If 2 products are approved, auto-approve the rest of the pending ones
-      if (approvedCount >= 2) {
+      // Threshold: If 4 products are approved, auto-approve the rest of the pending ones
+      if (approvedCount >= 4) {
         await Product.updateMany(
           { 
             supplierId: product.supplierId, 
@@ -57,6 +65,17 @@ export const productService = {
     }
 
     return product;
+  },
+
+  updateProduct: async (productId: string, supplierId: string, data: Partial<IProduct>) => {
+    return await Product.findOneAndUpdate(
+      {
+        _id: new mongoose.Types.ObjectId(productId),
+        supplierId: new mongoose.Types.ObjectId(supplierId)
+      },
+      { ...data, updatedAt: new Date() },
+      { new: true }
+    );
   },
 
   deleteProduct: async (productId: string, supplierId: string) => {

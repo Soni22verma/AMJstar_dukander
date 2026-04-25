@@ -9,6 +9,8 @@ const router = Router();
 router.get('/', productController.getAllPublic);
 // Supplier routes
 router.post('/', requireAuth, productController.create);
+router.patch('/:id', requireAuth, productController.update);
+router.delete('/:id', requireAuth, productController.delete);
 router.get('/my-products', requireAuth, productController.getMyProducts);
 
 // Public route with param should be after specific routes
