@@ -19,8 +19,15 @@ export enum OnboardingStatus {
 
 export interface IBusinessDetails {
   address: string;
+  pinCode?: string;
+  state?: string;
+  city?: string;
   gstin?: string;
   pan?: string;
+  email?: string;
+  about?: string;
+  yearOfEstablishment?: string;
+  ownerName?: string;
 }
 
 export interface IOnboardSupplierPayload {

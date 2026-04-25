@@ -16,7 +16,7 @@ export const productController = {
         return res.status(403).json({ message: 'Supplier profile not found' });
       }
 
-      const product = await productService.createProduct(profile._id as string, req.body);
+      const product = await productService.createProduct(profile._id!.toString(), req.body);
       res.status(201).json({ success: true, product });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -32,7 +32,8 @@ export const productController = {
         return res.status(403).json({ message: 'Supplier profile not found' });
       }
 
-      const products = await productService.getSupplierProducts(profile._id as string);
+      const products = await productService.getSupplierProducts(profile._id!.toString());
+      console.log(`[getMyProducts] User: ${userId}, Supplier: ${profile._id}, Found: ${products.length}`);
       res.json({ success: true, products });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -50,12 +51,25 @@ export const productController = {
     }
   },
 
+  getById: async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const product = await productService.getProductById(id as string);
+      if (!product) {
+        return res.status(404).json({ success: false, message: 'Product not found' });
+      }
+      res.json({ success: true, product });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  },
+
   // Admin only
   verify: async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
-      const product = await productService.verifyProduct(id, status as ProductStatus);
+      const product = await productService.verifyProduct(id as string, status as ProductStatus);
       res.json({ success: true, product });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

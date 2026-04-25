@@ -40,8 +40,15 @@ const supplierSchema = new Schema<ISupplier>({
   verifiedByAdmin: { type: Boolean, default: false },
   businessDetails: {
     address: String,
+    pinCode: String,
+    state: String,
+    city: String,
     gstin: String,
-    pan: String
+    pan: String,
+    email: String,
+    about: String,
+    yearOfEstablishment: String,
+    ownerName: String
   }
 }, { timestamps: true });
 

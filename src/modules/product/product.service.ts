@@ -24,6 +24,10 @@ export const productService = {
     }).populate('supplierId', 'businessName');
   },
 
+  getProductById: async (productId: string) => {
+    return await Product.findById(productId).populate('supplierId', 'businessName tier verifiedByAdmin phone');
+  },
+
   // Admin: Approve a product with "0 to 1" batch logic
   verifyProduct: async (productId: string, status: ProductStatus) => {
     const product = await Product.findById(productId);

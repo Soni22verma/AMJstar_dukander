@@ -53,7 +53,20 @@ export class AdminService {
   }
 
   async getAllUsers() {
-    return User.find().sort({ createdAt: -1 });
+    const users = await User.find().sort({ createdAt: -1 }).lean();
+    
+    // Attach supplier business names where applicable
+    const usersWithNames = await Promise.all(users.map(async (user) => {
+      if (user.role === 'supplier') {
+        const supplier = await Supplier.findOne({ userId: user._id }).select('businessName');
+        if (supplier) {
+          (user as any).name = supplier.businessName;
+        }
+      }
+      return user;
+    }));
+    
+    return usersWithNames;
   }
 
   async toggleUserStatus(userId: string, isActive: boolean) {

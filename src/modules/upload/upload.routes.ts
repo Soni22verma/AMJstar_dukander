@@ -20,10 +20,11 @@ router.post('/image', requireAuth, upload.single('image'), (req, res) => {
 // Multiple image upload
 router.post('/images', requireAuth, upload.array('images', 5), (req, res) => {
   try {
-    if (!req.files || (req.files as any[]).length === 0) {
+    const files = (req as any).files;
+    if (!files || files.length === 0) {
       return res.status(400).json({ success: false, message: 'No files uploaded' });
     }
-    const urls = (req.files as any[]).map(file => file.path);
+    const urls = files.map((file: any) => file.path);
     res.json({ success: true, urls });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
