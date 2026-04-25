@@ -30,7 +30,6 @@ export class AuthController {
         httpOnly: true,
         secure: true,
         sameSite: 'none',
-        domain: 'localhost',
         path: '/',
         maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
       });
@@ -61,7 +60,6 @@ export class AuthController {
         httpOnly: true,
         secure: true,
         sameSite: 'none',
-        domain: 'localhost',
         path: '/',
         maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
       });
@@ -85,7 +83,6 @@ export class AuthController {
         httpOnly: true,
         secure: true,
         sameSite: 'none',
-        domain: 'localhost',
         path: '/',
         maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
       });
@@ -100,7 +97,12 @@ export class AuthController {
   }
 
   async logout(req: Request, res: Response) {
-    res.clearCookie('token');
+    res.clearCookie('token', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'none',
+      path: '/'
+    });
     res.status(200).json({ success: true, message: 'Logged out successfully' });
   }
 }
