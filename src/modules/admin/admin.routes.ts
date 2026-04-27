@@ -14,6 +14,7 @@ router.use(requireAuth, requireRole(ROLES.ADMIN));
 router.get('/stats', adminController.getStats);
 router.get('/suppliers/pending', adminController.getPendingSuppliers);
 router.get('/suppliers/all', adminController.getAllSuppliers);
+router.get('/suppliers/:id/products', adminController.getSupplierProducts);
 router.patch('/suppliers/:id/verify', validate(verifySupplierSchema), adminController.verifySupplier);
 
 router.get('/products/pending', adminController.getPendingProducts);

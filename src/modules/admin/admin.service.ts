@@ -100,6 +100,11 @@ export class AdminService {
     await user.save();
     return user;
   }
+
+  async getSupplierProducts(supplierId: string) {
+    return await Product.find({ supplierId })
+      .sort({ createdAt: -1 });
+  }
 }
 
 export const adminService = new AdminService();

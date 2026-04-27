@@ -88,6 +88,16 @@ export class AdminController {
       res.status(400).json({ success: false, message: error.message });
     }
   }
+
+  async getSupplierProducts(req: Request, res: Response) {
+    try {
+      const id = req.params.id as string;
+      const products = await adminService.getSupplierProducts(id);
+      res.status(200).json({ success: true, products });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
 }
 
 export const adminController = new AdminController();
