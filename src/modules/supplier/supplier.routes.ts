@@ -19,11 +19,11 @@ import {
 const router = Router();
 
 // Supplier specific routes
-router.post('/onboard', requireAuth, requireRole(['supplier']), validate(onboardSupplierSchema), onboardSupplier);
-router.post('/select-tier', requireAuth, requireRole(['supplier']), validate(selectTierSchema), selectTier);
-router.post('/kyc', requireAuth, requireRole(['supplier']), validate(submitKYCSchema), submitKYC);
-router.post('/draft', requireAuth, requireRole(['supplier']), saveDraft);
-router.get('/me', requireAuth, requireRole(['supplier']), getSupplierProfile);
+router.post('/onboard', requireAuth, requireRole(['supplier', 'reseller']), validate(onboardSupplierSchema), onboardSupplier);
+router.post('/select-tier', requireAuth, requireRole(['supplier', 'reseller']), validate(selectTierSchema), selectTier);
+router.post('/kyc', requireAuth, requireRole(['supplier', 'reseller']), validate(submitKYCSchema), submitKYC);
+router.post('/draft', requireAuth, requireRole(['supplier', 'reseller']), saveDraft);
+router.get('/me', requireAuth, requireRole(['supplier', 'reseller']), getSupplierProfile);
 
 // Admin routes
 router.patch('/admin/:id/verify', requireAuth, requireRole(['admin']), validate(verifySupplierSchema), verifySupplier);
