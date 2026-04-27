@@ -11,6 +11,7 @@ export interface ISupplier extends Document {
   onboardingStatus: OnboardingStatus;
   isActive: boolean;
   verifiedByAdmin: boolean;
+  rejectionReason?: string;
   businessDetails?: IBusinessDetails;
   createdAt: Date;
   updatedAt: Date;
@@ -38,6 +39,7 @@ const supplierSchema = new Schema<ISupplier>({
   },
   isActive: { type: Boolean, default: false },
   verifiedByAdmin: { type: Boolean, default: false },
+  rejectionReason: { type: String },
   businessDetails: {
     address: String,
     pinCode: String,

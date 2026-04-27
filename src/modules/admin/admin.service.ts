@@ -55,7 +55,7 @@ export class AdminService {
     }).populate('userId', 'name phone email').sort({ createdAt: -1 });
   }
 
-  async verifySupplier(id: string, status: KYCStatus) {
+  async verifySupplier(id: string, status: KYCStatus, reason?: string) {
     const supplier = await Supplier.findById(id);
     if (!supplier) throw new Error('Supplier profile not found');
 
@@ -65,6 +65,10 @@ export class AdminService {
     if (status === KYCStatus.VERIFIED) {
       supplier.isActive = true;
       supplier.onboardingStatus = OnboardingStatus.COMPLETED;
+      supplier.rejectionReason = undefined;
+    } else if (status === KYCStatus.REJECTED) {
+      supplier.rejectionReason = reason;
+      supplier.isActive = false;
     }
 
     await supplier.save();

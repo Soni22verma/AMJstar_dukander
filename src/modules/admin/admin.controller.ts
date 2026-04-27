@@ -32,8 +32,8 @@ export class AdminController {
   async verifySupplier(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
-      const { status } = req.body;
-      const supplier = await adminService.verifySupplier(id, status);
+      const { status, reason } = req.body;
+      const supplier = await adminService.verifySupplier(id, status, reason);
       res.status(200).json({ success: true, supplier });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
