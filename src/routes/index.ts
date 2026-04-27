@@ -13,6 +13,7 @@ import adminRoutes from '../modules/admin/admin.routes';
 import productRoutes from '../modules/product/product.routes';
 import categoryRoutes from '../modules/category/category.routes';
 import uploadRoutes from '../modules/upload/upload.routes';
+import resellerRoutes from '../modules/reseller/reseller.routes';
 
 router.use('/auth', authRoutes);
 router.use('/supplier', supplierRoutes);
@@ -21,5 +22,6 @@ router.use('/admin', adminRoutes);
 router.use('/products', productRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/upload', uploadRoutes);
+router.use('/reseller', resellerRoutes);
 
 export default router;
