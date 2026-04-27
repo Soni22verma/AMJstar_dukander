@@ -51,7 +51,10 @@ const supplierSchema = new Schema<ISupplier>({
     about: String,
     yearOfEstablishment: String,
     ownerName: String,
-    isWomenEntrepreneur: { type: Boolean, default: false }
+    isWomenEntrepreneur: { type: Boolean, default: false },
+    isFoodSupplier: { type: Boolean, default: false },
+    fssaiLicenseNumber: String,
+    fssaiCertificate: String
   }
 }, { timestamps: true });
 

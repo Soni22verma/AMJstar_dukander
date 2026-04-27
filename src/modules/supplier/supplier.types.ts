@@ -29,6 +29,9 @@ export interface IBusinessDetails {
   yearOfEstablishment?: string;
   ownerName?: string;
   isWomenEntrepreneur?: boolean;
+  isFoodSupplier?: boolean;
+  fssaiLicenseNumber?: string;
+  fssaiCertificate?: string;
 }
 
 export interface IOnboardSupplierPayload {
