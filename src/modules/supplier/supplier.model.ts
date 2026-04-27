@@ -11,7 +11,7 @@ export interface ISupplier extends Document {
   onboardingStatus: OnboardingStatus;
   isActive: boolean;
   verifiedByAdmin: boolean;
-  rejectionReason?: string;
+  rejectionReason: string | undefined;
   businessDetails?: IBusinessDetails;
   createdAt: Date;
   updatedAt: Date;
