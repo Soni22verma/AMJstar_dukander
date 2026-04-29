@@ -51,6 +51,9 @@ class EmailService {
           <p>Or copy and paste this link in your browser:</p>
           <p><a href="${verificationUrl}">${verificationUrl}</a></p>
           <p>If you did not request this, please ignore this email.</p>
+          <div style="margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; color: #64748b; font-size: 12px;">
+            <p>Need help? Contact us at <a href="mailto:support@amjstar.com">support@amjstar.com</a> or <a href="mailto:Info@amjstar.com">Info@amjstar.com</a></p>
+          </div>
         </div>
       `,
     };
@@ -68,7 +71,7 @@ class EmailService {
         console.log('---------------------------------------------------------');
       }
     } catch (error) {
-      console.error('Error sending email:', error);
+      console.error('SMTP ERROR detail:', error);
       throw new Error('Failed to send verification email');
     }
   }
@@ -100,6 +103,9 @@ class EmailService {
           <p>We’re excited about the possibility of working together and bringing your products onto AMJ.</p>
           
           <p style="margin-top: 30px;">Warm regards,<br><strong>Team AMJ</strong></p>
+          <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 10px; color: #64748b; font-size: 12px;">
+            <p>Support: <a href="mailto:support@amjstar.com">support@amjstar.com</a> | Info: <a href="mailto:Info@amjstar.com">Info@amjstar.com</a></p>
+          </div>
         </div>
       `,
     };
@@ -111,6 +117,55 @@ class EmailService {
     } catch (error) {
       console.error('Error sending onboarding email:', error);
       // Don't throw error here to avoid breaking the onboarding flow if email fails
+    }
+  }
+  async sendResellerApprovalEmail(to: string, name: string) {
+    const loginUrl = `https://spectacular-faloodeh-14ab7b.netlify.app/login`;
+    
+    const mailOptions = {
+      from: '"Team AMJ Star" <noreply@amjstar.com>',
+      to,
+      subject: 'Welcome to AMJ Star — Your Reseller Application is Approved!',
+      html: `
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 12px; padding: 40px; background-color: #ffffff;">
+          <h2 style="color: #0f172a; margin-top: 0;">Dear ${name},</h2>
+          
+          <p>We’re pleased to inform you that your reseller application has been successfully approved.</p>
+          
+          <p>Welcome to <strong>AMJ Star</strong> — your gateway to growing your business with trusted suppliers and high-quality products.</p>
+          
+          <p>You can now access your reseller dashboard and start exploring opportunities:</p>
+          
+          <ul style="list-style-type: disc; padding-left: 20px; color: #475569;">
+            <li>Browse and list products from verified suppliers</li>
+            <li>Manage leads and customer inquiries</li>
+            <li>Track your performance and earnings</li>
+          </ul>
+          
+          <div style="text-align: center; margin: 35px 0;">
+            <p style="margin-bottom: 20px; font-weight: 600;">To get started, simply log in using your registered mobile number:</p>
+            <a href="${loginUrl}" style="background-color: #0f172a; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">Login to Dashboard</a>
+          </div>
+          
+          <p>If you need any assistance while getting started, our team is here to help.</p>
+          
+          <p>We’re excited to have you onboard and look forward to supporting your growth.</p>
+          
+          <div style="margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+            <p style="margin: 0;">Warm regards,</p>
+            <p style="margin: 4px 0 0; font-weight: bold; color: #0f172a;">Team AMJ Star</p>
+            <p style="margin: 4px 0 0; color: #64748b; font-size: 0.9rem;">support@amjstar.com | Info@amjstar.com</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.sendMail(mailOptions);
+      console.log('Reseller approval email sent to: %s', to);
+    } catch (error) {
+      console.error('Error sending reseller approval email:', error);
     }
   }
 }

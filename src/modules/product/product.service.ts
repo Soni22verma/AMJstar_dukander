@@ -29,7 +29,11 @@ export const productService = {
     return await Product.find({ 
       status: ProductStatus.APPROVED,
       ...filters 
-    }).populate('supplierId', 'businessName');
+    }).populate({ 
+      path: 'supplierId', 
+      select: 'businessName phone businessDetails userId',
+      populate: { path: 'userId', select: 'name email phone' }
+    });
   },
 
   getProductById: async (productId: string) => {

@@ -3,7 +3,7 @@ import { adminController } from './admin.controller';
 import { requireAuth } from '../../middlewares/auth.middleware';
 import { requireRole } from '../../middlewares/role.middleware';
 import { validate } from '../../middlewares/validate.middleware';
-import { verifySupplierSchema, toggleUserStatusSchema } from './admin.validation';
+import { verifySupplierSchema, verifyResellerSchema, toggleUserStatusSchema } from './admin.validation';
 import { ROLES } from '../../constants/roles';
 
 const router = Router();
@@ -20,6 +20,10 @@ router.patch('/suppliers/:id/verify', validate(verifySupplierSchema), adminContr
 router.get('/products/pending', adminController.getPendingProducts);
 router.get('/products/all', adminController.getAllProducts);
 router.patch('/products/:id/verify', adminController.verifyProduct);
+
+router.get('/resellers/pending', adminController.getPendingResellers);
+router.get('/resellers/all', adminController.getAllResellers);
+router.patch('/resellers/:id/verify', validate(verifyResellerSchema), adminController.verifyReseller);
 
 router.get('/users', adminController.getAllUsers);
 router.patch('/users/:id/status', validate(toggleUserStatusSchema), adminController.toggleUserStatus);

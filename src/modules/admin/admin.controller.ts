@@ -98,6 +98,35 @@ export class AdminController {
       res.status(400).json({ success: false, message: error.message });
     }
   }
+
+  async getPendingResellers(req: Request, res: Response) {
+    try {
+      const resellers = await adminService.getPendingResellers();
+      res.status(200).json({ success: true, resellers });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async getAllResellers(req: Request, res: Response) {
+    try {
+      const resellers = await adminService.getAllResellers();
+      res.status(200).json({ success: true, resellers });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async verifyReseller(req: Request, res: Response) {
+    try {
+      const id = req.params.id as string;
+      const { status, reason } = req.body;
+      const reseller = await adminService.verifyReseller(id, status, reason);
+      res.status(200).json({ success: true, reseller });
+    } catch (error: any) {
+      res.status(400).json({ success: false, message: error.message });
+    }
+  }
 }
 
 export const adminController = new AdminController();

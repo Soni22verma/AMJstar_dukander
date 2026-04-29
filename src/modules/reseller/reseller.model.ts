@@ -2,7 +2,13 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IReseller extends Document {
   user: mongoose.Types.ObjectId;
+  fullName?: string;
+  email?: string;
   storeName: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  address?: string;
   profileType: string;
   profileDescription?: string;
   profileImage?: string;
@@ -30,12 +36,19 @@ export interface IReseller extends Document {
   
   subscriptionPlan: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason?: string | undefined;
   step: number;
 }
 
 const resellerSchema = new Schema<IReseller>({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+  fullName: { type: String },
+  email: { type: String },
   storeName: { type: String },
+  city: { type: String },
+  state: { type: String },
+  country: { type: String, default: 'India' },
+  address: { type: String },
   profileType: { type: String, enum: ['Individual Reseller', 'Business Reseller'] },
   profileDescription: { type: String },
   profileImage: { type: String },
@@ -63,6 +76,7 @@ const resellerSchema = new Schema<IReseller>({
   
   subscriptionPlan: { type: String, enum: ['Starter', 'Basic', 'Standard', 'Premium'], default: 'Starter' },
   status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED'], default: 'PENDING' },
+  rejectionReason: { type: String },
   step: { type: Number, default: 1 }
 }, { timestamps: true });
 

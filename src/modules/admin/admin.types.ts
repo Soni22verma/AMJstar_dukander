@@ -4,7 +4,9 @@ import { KYCStatus } from '../supplier/supplier.types';
 export interface IAdminStats {
   totalUsers: number;
   totalSuppliers: number;
+  totalResellers: number;
   pendingVerifications: number;
+  pendingResellers: number;
   pendingProducts: number;
   activeUsers: number;
 }

@@ -14,6 +14,7 @@ import productRoutes from '../modules/product/product.routes';
 import categoryRoutes from '../modules/category/category.routes';
 import uploadRoutes from '../modules/upload/upload.routes';
 import resellerRoutes from '../modules/reseller/reseller.routes';
+import partnershipRoutes from '../modules/partnership/partnership.routes';
 
 router.use('/auth', authRoutes);
 router.use('/supplier', supplierRoutes);
@@ -23,5 +24,6 @@ router.use('/products', productRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/upload', uploadRoutes);
 router.use('/reseller', resellerRoutes);
+router.use('/partnership', partnershipRoutes);
 
 export default router;

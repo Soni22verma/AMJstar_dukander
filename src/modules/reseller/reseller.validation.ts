@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 export const onboardResellerSchema = z.object({
   body: z.object({
+    fullName: z.string().optional(),
+    email: z.string().email('Invalid email address').optional(),
     storeName: z.string().min(2, 'Store name must be at least 2 characters').optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    country: z.string().optional(),
+    address: z.string().optional(),
     profileType: z.enum(['Individual Reseller', 'Business Reseller']).optional(),
     profileDescription: z.string().optional(),
     profileImage: z.string().optional(),

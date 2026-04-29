@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { 
   onboardReseller, 
-  getResellerProfile 
+  getResellerProfile,
+  updateResellerProfile
 } from './reseller.controller';
 import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 import { validate } from '../../middlewares/validate.middleware';
@@ -20,5 +21,6 @@ router.post('/upload-doc', requireAuth, requireRole(['reseller']), upload.single
 });
 
 router.get('/me', requireAuth, requireRole(['reseller']), getResellerProfile);
+router.put('/profile', requireAuth, requireRole(['reseller']), updateResellerProfile);
 
 export default router;

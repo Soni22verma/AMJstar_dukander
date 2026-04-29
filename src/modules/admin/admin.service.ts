@@ -1,26 +1,42 @@
 import { User } from '../user/user.model';
 import { Supplier } from '../supplier/supplier.model';
 import { Product, ProductStatus } from '../product/product.model';
+import { Reseller } from '../reseller/reseller.model';
 import { productService } from '../product/product.service';
+import { emailService } from '../../services/email.service';
 import { KYCStatus, OnboardingStatus } from '../supplier/supplier.types';
 import { IAdminStats } from './admin.types';
 
 export class AdminService {
   async getStats(): Promise<IAdminStats> {
-    const [totalUsers, totalSuppliers, activeUsers] = await Promise.all([
+    const [
+      totalUsers, 
+      totalSuppliers, 
+      totalResellers, 
+      activeUsers, 
+      pendingSuppliers, 
+      pendingResellers, 
+      pendingProducts
+    ] = await Promise.all([
       User.countDocuments(),
       Supplier.countDocuments(),
+      Reseller.countDocuments(),
       User.countDocuments({ isActive: true }),
+      Supplier.countDocuments({ 
+        verifiedByAdmin: false, 
+        onboardingStatus: OnboardingStatus.COMPLETED 
+      }),
+      Reseller.countDocuments({ status: 'PENDING' }),
+      Product.countDocuments({ status: ProductStatus.PENDING })
     ]);
 
     return {
       totalUsers,
       totalSuppliers,
-      pendingVerifications: await Supplier.countDocuments({ 
-        verifiedByAdmin: false, 
-        onboardingStatus: OnboardingStatus.COMPLETED 
-      }),
-      pendingProducts: await Product.countDocuments({ status: ProductStatus.PENDING }),
+      totalResellers,
+      pendingVerifications: pendingSuppliers + pendingResellers,
+      pendingResellers,
+      pendingProducts,
       activeUsers,
     };
   }
@@ -104,6 +120,41 @@ export class AdminService {
   async getSupplierProducts(supplierId: string) {
     return await Product.find({ supplierId })
       .sort({ createdAt: -1 });
+  }
+
+  async getPendingResellers() {
+    return await Reseller.find({ status: 'PENDING' })
+      .populate('user', 'name phone email');
+  }
+
+  async getAllResellers() {
+    return await Reseller.find({ status: { $in: ['APPROVED', 'REJECTED', 'PENDING'] } })
+      .populate('user', 'name phone email')
+      .sort({ createdAt: -1 });
+  }
+
+  async verifyReseller(id: string, status: 'APPROVED' | 'REJECTED', reason?: string) {
+    const reseller = await Reseller.findById(id).populate('user', 'email name');
+    if (!reseller) throw new Error('Reseller profile not found');
+
+    reseller.status = status;
+    if (status === 'APPROVED') {
+      reseller.rejectionReason = undefined;
+
+      // Send approval email
+      const email = (reseller as any).email || (reseller.user as any)?.email;
+      const name = (reseller as any).fullName || (reseller.user as any)?.name || 'Reseller';
+      
+      if (email) {
+        console.log(`Sending approval email to reseller: ${email}`);
+        await emailService.sendResellerApprovalEmail(email, name);
+      }
+    } else if (status === 'REJECTED') {
+      reseller.rejectionReason = reason;
+    }
+
+    await reseller.save();
+    return reseller;
   }
 }
 
