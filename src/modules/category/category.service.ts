@@ -2,7 +2,7 @@ import { Category } from './category.model';
 
 export const categoryService = {
   create: async (name: string, image?: string) => {
-    const slug = name.toLowerCase().replace(/ /g, '-').replace(/[^\\w-]+/g, '');
+    const slug = name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
     const data: any = { name, slug };
     if (image) data.image = image;
     return await Category.create(data);
