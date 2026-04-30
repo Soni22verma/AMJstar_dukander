@@ -68,5 +68,19 @@ export const partnershipService = {
     }
     await partnership.save();
     return partnership;
+  },
+
+  updateResellerCustomization: async (partnershipId: string, resellerId: Types.ObjectId, updates: any) => {
+    const partnership = await Partnership.findOne({ _id: partnershipId, reseller: resellerId });
+    if (!partnership) return null;
+
+    if (updates.customTitle !== undefined) partnership.customTitle = updates.customTitle;
+    if (updates.customDescription !== undefined) partnership.customDescription = updates.customDescription;
+    if (updates.highlights !== undefined) partnership.highlights = updates.highlights;
+    if (updates.sellingPrice !== undefined) partnership.sellingPrice = updates.sellingPrice;
+    if (updates.visible !== undefined) partnership.visible = updates.visible;
+
+    await partnership.save();
+    return partnership;
   }
 };

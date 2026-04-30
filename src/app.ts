@@ -23,7 +23,10 @@ app.use(cors({
     
     const isAllowed = allowedOrigins.some(allowed => 
       allowed && cleanOrigin === allowed.replace(/\/$/, '')
-    );
+    ) || cleanOrigin.startsWith('http://192.168.') 
+      || cleanOrigin.startsWith('http://10.') 
+      || cleanOrigin.startsWith('http://172.') 
+      || cleanOrigin.startsWith('http://localhost:');
 
     if (!isAllowed) {
       console.warn(`CORS blocked origin: ${origin}`);

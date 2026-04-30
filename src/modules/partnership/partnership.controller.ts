@@ -101,9 +101,36 @@ export const getResellerPartners = async (req: Request, res: Response) => {
     const supplier = await Supplier.findOne({ userId });
     if (!supplier) return res.status(404).json({ message: 'Supplier profile not found' });
 
-    const partners = await partnershipService.getSupplierPartners(supplier._id);
+    const partners = await partnershipService.getSupplierPartners(supplier._id as any);
     res.json({ partners });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch partners' });
+    console.error('Error fetching supplier partners:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const updateResellerCustomization = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+
+    const reseller = await Reseller.findOne({ user: userId });
+    if (!reseller) return res.status(404).json({ message: 'Reseller profile not found' });
+
+    const { partnershipId } = req.params;
+    const { customTitle, customDescription, highlights, sellingPrice, visible } = req.body;
+
+    const updated = await partnershipService.updateResellerCustomization(
+      partnershipId as string,
+      reseller._id as any,
+      { customTitle, customDescription, highlights, sellingPrice, visible }
+    );
+
+    if (!updated) return res.status(404).json({ message: 'Partnership request not found' });
+    
+    res.json({ message: 'Customizations updated successfully', partnership: updated });
+  } catch (error) {
+    console.error('Error updating customizations:', error);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };

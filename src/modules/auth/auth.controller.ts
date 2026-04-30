@@ -43,6 +43,35 @@ export class AuthController {
     }
   }
 
+  async changePhoneVerify(req: Request, res: Response) {
+    try {
+      const { phone, otp } = req.body;
+      const userId = req.user!.id;
+      
+      if (!phone || !otp) {
+        return res.status(400).json({ message: 'Phone and OTP are required' });
+      }
+
+      const { token, user } = await authService.changePhoneVerify(userId, phone, otp);
+
+      // Set cookie
+      res.cookie('token', token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none',
+        path: '/',
+        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      });
+
+      res.status(200).json({
+        message: 'Phone number updated successfully',
+        user,
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  }
+
   async selectRole(req: Request, res: Response) {
     try {
       const { role } = req.body;

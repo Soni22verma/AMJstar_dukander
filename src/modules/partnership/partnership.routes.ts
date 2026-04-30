@@ -4,7 +4,8 @@ import {
   getMyPartnershipRequests,
   getResellerRequests,
   respondToResellerRequest,
-  getResellerPartners
+  getResellerPartners,
+  updateResellerCustomization
 } from './partnership.controller';
 import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 
@@ -13,6 +14,7 @@ const router = Router();
 // Reseller routes
 router.post('/request', requireAuth, requireRole(['reseller']), requestProductPartnership);
 router.get('/my-requests', requireAuth, requireRole(['reseller']), getMyPartnershipRequests);
+router.put('/customization/:partnershipId', requireAuth, requireRole(['reseller']), updateResellerCustomization);
 
 // Supplier routes
 router.get('/incoming-requests', requireAuth, requireRole(['supplier']), getResellerRequests);

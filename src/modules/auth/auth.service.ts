@@ -44,6 +44,27 @@ export class AuthService {
     };
   }
 
+  async changePhoneVerify(userId: string, phone: string, otp: string) {
+    const isValid = otpService.verifyOtp(phone, otp);
+    if (!isValid) throw new Error('Invalid OTP');
+
+    // Check if another user already has this phone
+    const existingUser = await User.findOne({ phone, _id: { $ne: userId } });
+    if (existingUser) throw new Error('This phone number is already registered with another account');
+
+    const user = await User.findById(userId);
+    if (!user) throw new Error('User not found');
+
+    user.phone = phone;
+    user.isPhoneVerified = true;
+    await user.save();
+
+    // Generate a fresh token with the updated phone
+    const token = generateToken({ id: user.id, role: user.role });
+
+    return { token, user };
+  }
+
   /**
    * Set user role (usually for first-time login)
    */

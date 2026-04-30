@@ -13,6 +13,7 @@ router.post('/admin-login', validate(adminLoginSchema), authController.adminLogi
 
 // Protected routes
 router.post('/select-role', requireAuth, validate(selectRoleSchema), authController.selectRole);
+router.post('/change-phone/verify', requireAuth, validate(verifyOtpSchema), authController.changePhoneVerify);
 router.post('/logout', requireAuth, authController.logout);
 
 export default router;

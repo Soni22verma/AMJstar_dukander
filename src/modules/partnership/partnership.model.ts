@@ -8,6 +8,12 @@ export interface IPartnership extends Document {
   rejectionReason?: string;
   requestedAt: Date;
   respondedAt?: Date;
+  // Reseller Product Customizations
+  customTitle?: string;
+  customDescription?: string;
+  highlights?: string[];
+  sellingPrice?: number;
+  visible?: boolean;
 }
 
 const partnershipSchema = new Schema<IPartnership>({
@@ -17,7 +23,12 @@ const partnershipSchema = new Schema<IPartnership>({
   status: { type: String, enum: ['PENDING', 'APPROVED', 'REJECTED'], default: 'PENDING' },
   rejectionReason: { type: String },
   requestedAt: { type: Date, default: Date.now },
-  respondedAt: { type: Date }
+  respondedAt: { type: Date },
+  customTitle: { type: String },
+  customDescription: { type: String },
+  highlights: [{ type: String }],
+  sellingPrice: { type: Number },
+  visible: { type: Boolean, default: true }
 }, { timestamps: true });
 
 partnershipSchema.index({ reseller: 1, product: 1 }, { unique: true });

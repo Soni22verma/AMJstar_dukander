@@ -60,6 +60,19 @@ export const updateResellerProfile = async (req: Request, res: Response) => {
       });
     }
 
+    // If phone is being updated, also update the main User document
+    if (req.body.phone && req.body.phone !== (reseller as any).phone) {
+      await User.findByIdAndUpdate(userId, { 
+        phone: req.body.phone,
+        isPhoneVerified: false 
+      });
+    }
+
+    // Sync fullName with User name
+    if (req.body.fullName) {
+      await User.findByIdAndUpdate(userId, { name: req.body.fullName });
+    }
+
     reseller.set(req.body);
     await reseller.save();
 

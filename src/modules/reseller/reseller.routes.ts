@@ -20,7 +20,7 @@ router.post('/upload-doc', requireAuth, requireRole(['reseller']), upload.single
   res.json({ url: (req.file as any).path });
 });
 
-router.get('/me', requireAuth, requireRole(['reseller']), getResellerProfile);
-router.put('/profile', requireAuth, requireRole(['reseller']), updateResellerProfile);
+router.get('/me', requireAuth, getResellerProfile);
+router.put('/profile', requireAuth, updateResellerProfile);
 
 export default router;
