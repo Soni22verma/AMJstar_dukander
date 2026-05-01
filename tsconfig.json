@@ -23,6 +23,10 @@
     /* Output */
     "sourceMap": true,
     "declaration": true,
+    /* Path Aliases */
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     /* Performance */
     "skipLibCheck": true
   },

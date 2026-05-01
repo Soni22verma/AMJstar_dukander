@@ -5,7 +5,11 @@ import {
   submitKYC, 
   getSupplierProfile,
   verifySupplier,
-  saveDraft
+  saveDraft,
+  requestEmailChange,
+  verifyEmailChange,
+  requestPhoneChange,
+  verifyPhoneChange
 } from './supplier.controller';
 import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 import { upload } from '../../middlewares/upload.middleware';
@@ -29,6 +33,10 @@ router.post('/upload-doc', requireAuth, requireRole(['supplier']), upload.single
 });
 router.post('/draft', requireAuth, requireRole(['supplier']), saveDraft);
 router.get('/me', requireAuth, requireRole(['supplier']), getSupplierProfile);
+router.post('/request-email-change', requireAuth, requireRole(['supplier']), requestEmailChange);
+router.get('/verify-email-change', verifyEmailChange);
+router.post('/request-phone-change', requireAuth, requireRole(['supplier']), requestPhoneChange);
+router.post('/verify-phone-change', requireAuth, requireRole(['supplier']), verifyPhoneChange);
 
 // Admin routes
 router.patch('/admin/:id/verify', requireAuth, requireRole(['admin']), validate(verifySupplierSchema), verifySupplier);

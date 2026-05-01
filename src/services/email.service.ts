@@ -11,10 +11,14 @@ class EmailService {
       this.transporter = nodemailer.createTransport({
         host: env.SMTP_HOST,
         port: env.SMTP_PORT || 587,
+        secure: env.SMTP_PORT === 465,
         auth: {
           user: env.SMTP_USER,
           pass: env.SMTP_PASS,
         },
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 15000
       });
     } else {
       // Create a test account dynamically if no SMTP config is provided
@@ -166,6 +170,86 @@ class EmailService {
       console.log('Reseller approval email sent to: %s', to);
     } catch (error) {
       console.error('Error sending reseller approval email:', error);
+    }
+  }
+  async sendEmailUpdateVerification(to: string, token: string, ownerName: string) {
+    const verificationUrl = `${env.FRONTEND_URL}/verify-supplier-email?token=${token}`;
+    
+    const mailOptions = {
+      from: `"AMJ Star" <${env.SMTP_USER}>`,
+      to,
+      subject: 'Action Required: Verify your new email address',
+      html: `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 16px; padding: 40px; background-color: #ffffff;">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <h2 style="color: #0f172a; margin: 0;">Email Update Verification</h2>
+          </div>
+          <p>Hi ${ownerName},</p>
+          <p>We received a request to change the email address associated with your AMJ Supplier account. To complete this update, please verify your new email address by clicking the button below:</p>
+          
+          <div style="text-align: center; margin: 32px 0;">
+            <a href="${verificationUrl}" style="background-color: #0284c7; color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">Verify New Email Address</a>
+          </div>
+          
+          <p style="font-size: 14px; color: #64748b;">This link will expire in 24 hours. If the button above doesn't work, copy and paste the following link into your browser:</p>
+          <p style="font-size: 13px; word-break: break-all;"><a href="${verificationUrl}" style="color: #0284c7;">${verificationUrl}</a></p>
+          
+          <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 32px 0;" />
+          
+          <p style="font-size: 14px; color: #64748b;">If you did not request this change, please ignore this email or contact our security team immediately at <a href="mailto:support@amjstar.com" style="color: #0284c7; text-decoration: none;">support@amjstar.com</a>.</p>
+          
+          <div style="margin-top: 32px; color: #94a3b8; font-size: 12px; text-align: center;">
+            <p style="margin: 0;">&copy; 2026 AMJ Star. All rights reserved.</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending email update verification:', error);
+      throw new Error('Failed to send verification email');
+    }
+  }
+
+  async sendEmailUpdateConfirmation(oldEmail: string, newEmail: string, ownerName: string) {
+    const mailOptions = {
+      from: `"AMJ Star" <${env.SMTP_USER}>`,
+      to: oldEmail,
+      subject: 'Security Alert: Your AMJ Supplier email has been changed',
+      html: `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e293b; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 16px; padding: 40px; background-color: #ffffff;">
+          <h2 style="color: #0f172a; margin-top: 0;">Security Update</h2>
+          <p>Hi ${ownerName},</p>
+          <p>This is a confirmation that the email address for your AMJ Supplier account has been successfully changed from <strong>${oldEmail}</strong> to <strong>${newEmail}</strong>.</p>
+          
+          <div style="background-color: #f8fafc; border-radius: 12px; padding: 20px; margin: 24px 0;">
+            <p style="margin: 0; font-size: 14px; color: #475569;"><strong>What does this mean?</strong></p>
+            <p style="margin: 8px 0 0; font-size: 14px; color: #64748b;">You will now need to use your new email address (${newEmail}) for all future account communications and identity verifications.</p>
+          </div>
+          
+          <p>If you made this change, no further action is required.</p>
+          
+          <p style="font-weight: 600; color: #e11d48;">If you did NOT make this change, please contact our support team immediately to secure your account.</p>
+          
+          <div style="margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 24px;">
+            <p style="margin: 0; font-size: 14px;">Best regards,</p>
+            <p style="margin: 4px 0 0; font-weight: bold; color: #0f172a;">AMJ Star Security Team</p>
+            <p style="margin: 8px 0 0; font-size: 13px; color: #64748b;">
+              Support: <a href="mailto:support@amjstar.com" style="color: #0284c7; text-decoration: none;">support@amjstar.com</a>
+            </p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending email update confirmation:', error);
     }
   }
 }
