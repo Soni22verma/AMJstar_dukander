@@ -82,7 +82,41 @@ const productSchema = new Schema<IProduct>(
       default: {}
     }
   },
-  { timestamps: true }
+  { 
+    timestamps: true,
+    toJSON: {
+      transform: (doc, ret: any) => {
+        ret.id = ret._id;
+        ret.price = ret.basePrice || 0;
+        ret.minOrderQty = ret.moq || 1;
+        ret.imageUrl = ret.images && ret.images.length > 0 ? ret.images[0] : undefined;
+        
+        if (ret.supplierId && typeof ret.supplierId === 'object' && 'businessName' in ret.supplierId) {
+          ret.supplierName = ret.supplierId.businessName;
+        }
+        
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      }
+    },
+    toObject: {
+      transform: (doc, ret: any) => {
+        ret.id = ret._id;
+        ret.price = ret.basePrice || 0;
+        ret.minOrderQty = ret.moq || 1;
+        ret.imageUrl = ret.images && ret.images.length > 0 ? ret.images[0] : undefined;
+        
+        if (ret.supplierId && typeof ret.supplierId === 'object' && 'businessName' in ret.supplierId) {
+          ret.supplierName = ret.supplierId.businessName;
+        }
+        
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      }
+    }
+  }
 );
 
 // Index for searching products

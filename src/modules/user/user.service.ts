@@ -27,6 +27,7 @@ export class UserService {
       user.phone = data.phone;
       user.isPhoneVerified = true; 
     }
+    if (data.avatar !== undefined) user.avatar = data.avatar;
 
     await user.save();
     return user;

@@ -1,23 +1,21 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { env } from '../config/env';
 
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || '',
-  api_key: process.env.CLOUDINARY_API_KEY || '',
-  api_secret: process.env.CLOUDINARY_API_SECRET || '',
+  cloud_name: env.CLOUDINARY_CLOUD_NAME as string,
+  api_key: env.CLOUDINARY_API_KEY as string,
+  api_secret: env.CLOUDINARY_API_SECRET as string,
 });
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary as any,
-  params: async (req, file) => {
+  params: async (req: any, file: any) => {
     return {
-      folder: 'amj_products',
-      allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
-      transformation: [{ width: 1000, height: 1000, crop: 'limit' }]
+      folder: 'amj_store',
+      allowedFormats: ['jpg', 'png', 'jpeg', 'webp'],
+      transformation: [{ width: 2000, height: 2000, crop: 'limit' }]
     };
   },
 });

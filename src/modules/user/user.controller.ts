@@ -15,8 +15,8 @@ export class UserController {
   async updateProfile(req: Request, res: Response) {
     try {
       const userId = req.user!.id;
-      const { name, email, phone } = req.body;
-      const user = await userService.updateProfile(userId, { name, email, phone });
+      const { name, email, phone, avatar } = req.body;
+      const user = await userService.updateProfile(userId, { name, email, phone, avatar });
       res.status(200).json({
         message: 'Profile updated successfully',
         user,

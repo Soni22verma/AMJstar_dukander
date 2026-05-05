@@ -9,6 +9,7 @@ export interface IUser extends Document {
   isPhoneVerified: boolean;
   isEmailVerified: boolean;
   isActive: boolean;
+  avatar?: string;
   password?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -48,6 +49,10 @@ const userSchema = new Schema(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    avatar: {
+      type: String,
+      default: '',
     },
     password: {
       type: String,

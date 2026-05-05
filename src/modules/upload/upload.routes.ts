@@ -11,9 +11,11 @@ router.post('/image', requireAuth, upload.single('image'), (req, res) => {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
     // multer-storage-cloudinary adds 'path' (the URL) to the file object
+    console.log('✅ Image uploaded successfully:', (req.file as any).path);
     res.json({ success: true, url: (req.file as any).path });
   } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('❌ Upload Error:', error);
+    res.status(500).json({ success: false, message: error.message || 'Image upload failed' });
   }
 });
 
