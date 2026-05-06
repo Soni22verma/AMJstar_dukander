@@ -1,8 +1,8 @@
 import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
-import { env } from '@/config/env';
-import { registerChatSocketEvents } from '@/modules/chat/chat.socket';
-import type { AuthenticatedUser } from './socket.types';
+import { env } from '../config/env.js';
+import { registerChatSocketEvents } from '../modules/chat/chat.socket.js';
+import type { AuthenticatedUser } from './socket.types.js';
 
 // Augment Socket so TypeScript knows about our custom .user property
 export interface AuthenticatedSocket extends Socket {

@@ -1,7 +1,7 @@
 import type { Server } from 'socket.io';
-import { Conversation } from './conversation.model';
-import { Message } from './message.model';
-import type { AuthenticatedSocket } from '@/socket/socket.service';
+import { Conversation } from './conversation.model.js';
+import { Message } from './message.model.js';
+import type { AuthenticatedSocket } from '../../socket/socket.service.js';
 
 // ─── Rate Limiting (token bucket) ────────────────────────────────────────────
 // Max 20 messages per 30 seconds per socket connection

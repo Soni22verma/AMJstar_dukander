@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import * as chatController from './chat.controller';
-import { requireAuth } from '@/middlewares/auth.middleware';
+import * as chatController from './chat.controller.js';
+import { requireAuth } from '../../middlewares/auth.middleware.js';
 
 const router = Router();
 
