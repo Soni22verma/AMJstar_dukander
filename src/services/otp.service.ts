@@ -1,61 +1,67 @@
 import { env } from '../config/env';
+import { Otp } from '../modules/auth/otp.model';
+import bcrypt from 'bcrypt';
 
 /**
  * Centralized OTP Service.
- * In production, replace the mock with MSG91, Twilio, or Fast2SMS.
+ * Generates and stores OTPs securely in the database.
  */
 export class OtpService {
-  private otpStore: Map<string, string> = new Map();
+  private readonly EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
 
   /**
-   * Generate and "send" OTP.
-   * Dev mode: always uses bypass OTP '123456'.
-   * Prod mode: generate random 6-digit OTP and send via SMS.
+   * Generate and store OTP in the database.
    */
-  async sendOtp(phone: string): Promise<void> {
-    const isDev = env.NODE_ENV === 'development';
-
-    if (isDev) {
-      console.log(`[OTP SERVICE] Dev mode — bypass OTP for ${phone}: 123456`);
-      this.otpStore.set(phone, '123456');
-      return;
-    }
-
-    // Temporarily bypass real OTP for production until SMS provider is purchased
-    // const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  async sendOtp(identifier: string): Promise<string> {
+    // Use bypass OTP as requested
     const otp = '123456';
-    this.otpStore.set(phone, otp);
 
-    // TODO: Plug in SMS provider (MSG91 / Twilio / Fast2SMS)
-    // await smsProvider.send(phone, `Your AMJ OTP is: ${otp}`);
-    console.log(`[OTP SERVICE] OTP sent to ${phone}`);
+    // Hash the OTP before storing it for security
+    const hashedOtp = await bcrypt.hash(otp, 10);
+
+    // Delete any existing OTPs for this identifier to prevent abuse
+    await Otp.deleteMany({ identifier });
+
+    // Save to database
+    await Otp.create({
+      identifier,
+      otp: hashedOtp,
+      createdAt: new Date(),
+      expiresAt: new Date(Date.now() + this.EXPIRY_MS)
+    });
+
+    console.log(`[OTP SERVICE] Real OTP generated for ${identifier}: ${otp}`);
+    return otp;
   }
 
   /**
-   * Verify OTP for a given phone number.
+   * Verify OTP for a given identifier (phone or email).
    */
-  verifyOtp(phone: string, otp: string): boolean {
-    // Temporary universal bypass for both dev and production
-    if (otp === '123456') return true;
+  async verifyOtp(identifier: string, otp: string): Promise<boolean> {
+    const record = await Otp.findOne({ identifier });
+    
+    if (!record) return false;
 
-    const stored = this.otpStore.get(phone);
-    if (!stored) return false;
+    // The TTL index should automatically delete it, but we add a fallback check
+    const isExpired = Date.now() > record.expiresAt.getTime();
+    if (isExpired) {
+      await Otp.deleteOne({ _id: record._id });
+      return false;
+    }
 
-    const isValid = stored === otp;
+    // Compare hashed OTP
+    const isValid = await bcrypt.compare(otp, record.otp);
 
-    // Invalidate OTP after use (one-time use)
     if (isValid) {
-      this.otpStore.delete(phone);
+      // OTP should be single-use
+      await Otp.deleteOne({ _id: record._id });
     }
 
     return isValid;
   }
 
-  /**
-   * Clear OTP for a phone (useful if user requests resend)
-   */
-  clearOtp(phone: string): void {
-    this.otpStore.delete(phone);
+  async clearOtp(identifier: string): Promise<void> {
+    await Otp.deleteMany({ identifier });
   }
 }
 

@@ -1,4 +1,5 @@
 import { Product, ProductStatus, IProduct } from './product.model';
+import { Subcategory } from '../category/subcategory.model';
 import mongoose from 'mongoose';
 
 export const productService = {
@@ -25,11 +26,24 @@ export const productService = {
   },
 
   getPublicProducts: async (filters: any = {}) => {
-    // Only show approved products to the public
-    return await Product.find({ 
-      status: ProductStatus.APPROVED,
-      ...filters 
-    }).populate({ 
+    const query: any = { status: ProductStatus.APPROVED };
+
+    if (filters.category) {
+      query.category = filters.category;
+    }
+
+    // Resolve subcategory name to subcategoryId
+    if (filters.subcategoryName) {
+      const sub = await Subcategory.findOne({ name: filters.subcategoryName });
+      if (sub) {
+        query.subcategoryId = sub._id;
+      } else {
+        // No matching subcategory found — return empty
+        return [];
+      }
+    }
+
+    return await Product.find(query).populate({ 
       path: 'supplierId', 
       select: 'businessName phone businessDetails userId',
       populate: { path: 'userId', select: 'name email phone' }

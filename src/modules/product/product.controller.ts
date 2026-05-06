@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { productService } from './product.service';
 import { ProductStatus } from './product.model';
 import { supplierService } from '../supplier/supplier.service';
@@ -43,8 +44,10 @@ export const productController = {
 
   getAllPublic: async (req: Request, res: Response) => {
     try {
-      const { category } = req.query;
-      const filters = category ? { category: category as string } : {};
+      const { category, subcategory } = req.query;
+      const filters: any = {};
+      if (category) filters.category = category as string;
+      if (subcategory) filters.subcategoryName = subcategory as string;
       const products = await productService.getPublicProducts(filters);
       res.json({ success: true, products });
     } catch (error: any) {
@@ -55,6 +58,11 @@ export const productController = {
   getById: async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
+      
+      if (!mongoose.Types.ObjectId.isValid(id as string)) {
+        return res.status(400).json({ success: false, message: 'Invalid Product ID format' });
+      }
+
       const product = await productService.getProductById(id as string);
       if (!product) {
         return res.status(404).json({ success: false, message: 'Product not found' });

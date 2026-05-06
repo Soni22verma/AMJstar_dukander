@@ -4,6 +4,7 @@ import { ROLES, UserRole } from '../../constants/roles';
 export interface IUser extends Document {
   phone: string;
   name?: string;
+  companyName?: string;
   email?: string;
   role?: UserRole;
   isPhoneVerified: boolean;
@@ -24,6 +25,10 @@ const userSchema = new Schema(
       trim: true,
     },
     name: {
+      type: String,
+      trim: true,
+    },
+    companyName: {
       type: String,
       trim: true,
     },

@@ -15,6 +15,8 @@ export interface IProduct extends Document {
   moq: number; // Minimum Order Quantity
   unit: string; // e.g., "pcs", "kg", "meters"
   category: string;
+  categoryId?: Types.ObjectId;
+  subcategoryId?: Types.ObjectId;
   images: string[];
   status: ProductStatus;
   stock: number;
@@ -62,6 +64,16 @@ const productSchema = new Schema<IProduct>(
       type: String,
       required: true,
       index: true
+    },
+    categoryId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Category',
+      required: false
+    },
+    subcategoryId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Subcategory',
+      required: false
     },
     images: {
       type: [String],

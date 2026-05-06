@@ -2,21 +2,33 @@ import { User } from '../user/user.model';
 import { generateToken } from '../../services/token.service';
 import { otpService } from '../../services/otp.service';
 import { ROLES, UserRole } from '../../constants/roles';
+import { emailService } from '../../services/email.service';
 import bcrypt from 'bcrypt';
 
 export class AuthService {
-  /**
-   * Mock OTP sending. In production, integrate with MSG91, Twilio, etc.
-   */
   async sendOtp(phone: string): Promise<void> {
     await otpService.sendOtp(phone);
   }
 
+  /**
+   * Request OTP for Supplier (sent to email)
+   */
+  async requestSupplierOtp(phone: string, email: string, companyName: string): Promise<void> {
+    const otp = await otpService.sendOtp(email);
+    try {
+      await emailService.sendOtpEmail(email, otp);
+      console.log(`[AUTH SERVICE] Supplier OTP sent to ${email} for ${phone}`);
+    } catch (error: any) {
+      console.error('[AUTH SERVICE] CRITICAL: Failed to send OTP email:', error);
+      throw new Error(`Email server failed to send OTP. Server error: ${error.message}. Check your .env SMTP_PASS and ensure 2FA is enabled on the sender account.`);
+    }
+  }
+
   async verifyOtp(phone: string, otp: string) {
-    const isValid = otpService.verifyOtp(phone, otp);
+    const isValid = await otpService.verifyOtp(phone, otp);
 
     if (!isValid) {
-      throw new Error('Invalid OTP');
+      throw new Error('Invalid or expired OTP');
     }
 
     // Find or create user
@@ -26,6 +38,7 @@ export class AuthService {
     if (!user) {
       user = await User.create({
         phone,
+        role: ROLES.BUYER, // Default role
         isPhoneVerified: true,
       });
       isNewUser = true;

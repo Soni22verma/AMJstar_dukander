@@ -4,12 +4,13 @@ import { authService } from './auth.service';
 export class AuthController {
   async sendOtp(req: Request, res: Response) {
     try {
-      const { phone } = req.body;
+      const { phone, email, companyName, mode } = req.body;
       if (!phone) {
         return res.status(400).json({ message: 'Phone number is required' });
       }
 
       await authService.sendOtp(phone);
+
       res.status(200).json({ message: 'OTP sent successfully' });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -18,7 +19,7 @@ export class AuthController {
 
   async verifyOtp(req: Request, res: Response) {
     try {
-      const { phone, otp } = req.body;
+      const { phone, otp, email, companyName } = req.body;
       if (!phone || !otp) {
         return res.status(400).json({ message: 'Phone and OTP are required' });
       }

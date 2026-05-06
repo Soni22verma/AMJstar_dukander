@@ -14,4 +14,9 @@ router.post('/', requireAuth, requireRole(ROLES.ADMIN), categoryController.creat
 router.patch('/:id', requireAuth, requireRole(ROLES.ADMIN), categoryController.update);
 router.delete('/:id', requireAuth, requireRole(ROLES.ADMIN), categoryController.delete);
 
+// Subcategory admin routes
+router.post('/:categoryId/subcategories', requireAuth, requireRole(ROLES.ADMIN), categoryController.createSubcategory);
+router.patch('/subcategories/:subId', requireAuth, requireRole(ROLES.ADMIN), categoryController.updateSubcategory);
+router.delete('/subcategories/:subId', requireAuth, requireRole(ROLES.ADMIN), categoryController.deleteSubcategory);
+
 export default router;

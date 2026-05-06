@@ -27,6 +27,10 @@ class WishlistService {
       });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      throw new Error('Invalid Product ID');
+    }
+
     const prodId = new mongoose.Types.ObjectId(productId);
     const exists = wishlist.products.some(id => id.toString() === productId);
 

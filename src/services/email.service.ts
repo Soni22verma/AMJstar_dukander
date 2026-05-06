@@ -8,18 +8,32 @@ class EmailService {
     if (this.transporter) return this.transporter;
 
     if (env.SMTP_HOST && env.SMTP_USER) {
-      this.transporter = nodemailer.createTransport({
-        host: env.SMTP_HOST,
-        port: env.SMTP_PORT || 587,
-        secure: env.SMTP_PORT === 465,
-        auth: {
-          user: env.SMTP_USER,
-          pass: env.SMTP_PASS,
-        },
-        connectionTimeout: 15000,
-        greetingTimeout: 15000,
-        socketTimeout: 15000
-      });
+      const isGmail = env.SMTP_HOST.includes('gmail.com');
+      if (isGmail) {
+        this.transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: {
+            user: env.SMTP_USER,
+            pass: env.SMTP_PASS,
+          },
+          tls: {
+            rejectUnauthorized: false
+          }
+        });
+      } else {
+        this.transporter = nodemailer.createTransport({
+          host: env.SMTP_HOST,
+          port: env.SMTP_PORT || 587,
+          secure: env.SMTP_PORT === 465,
+          auth: {
+            user: env.SMTP_USER,
+            pass: env.SMTP_PASS,
+          },
+          connectionTimeout: 15000,
+          greetingTimeout: 15000,
+          socketTimeout: 15000
+        });
+      }
     } else {
       // Create a test account dynamically if no SMTP config is provided
       console.log('No SMTP config found. Creating Ethereal test account...');
@@ -42,7 +56,7 @@ class EmailService {
     const verificationUrl = `${env.FRONTEND_URL}/verify-email?token=${token}`;
     
     const mailOptions = {
-      from: '"AMJ Star Dukandar" <noreply@amjstar.com>',
+      from: `"AMJ Star Dukandar" <${env.SMTP_USER}>`,
       to,
       subject: 'Verify your Email Address',
       html: `
@@ -82,7 +96,7 @@ class EmailService {
 
   async sendSupplierOnboardingEmail(to: string, ownerName: string) {
     const mailOptions = {
-      from: '"Team AMJ" <noreply@amjstar.com>',
+      from: `"Team AMJ" <${env.SMTP_USER}>`,
       to,
       subject: 'Welcome to AMJ! - Your Onboarding Application Received',
       html: `
@@ -127,7 +141,7 @@ class EmailService {
     const loginUrl = `https://spectacular-faloodeh-14ab7b.netlify.app/login`;
     
     const mailOptions = {
-      from: '"Team AMJ Star" <noreply@amjstar.com>',
+      from: `"Team AMJ Star" <${env.SMTP_USER}>`,
       to,
       subject: 'Welcome to AMJ Star — Your Reseller Application is Approved!',
       html: `
@@ -250,6 +264,39 @@ class EmailService {
       await transporter.sendMail(mailOptions);
     } catch (error) {
       console.error('Error sending email update confirmation:', error);
+    }
+  }
+
+  async sendOtpEmail(to: string, otp: string) {
+    const mailOptions = {
+      from: `"AMJ Star Wholesale" <${env.SMTP_USER}>`,
+      to,
+      subject: `Your OTP for AMJ Star Wholesale: ${otp}`,
+      html: `
+        <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6; border: 1px solid #e2e8f0; border-radius: 12px; padding: 40px; background-color: #ffffff;">
+          <h2 style="color: #0f172a; margin-top: 0; text-align: center;">Identity Verification</h2>
+          <p style="text-align: center; font-size: 18px;">Please use the following One-Time Password (OTP) to complete your login:</p>
+          
+          <div style="text-align: center; margin: 40px 0;">
+            <span style="font-size: 42px; font-weight: 800; letter-spacing: 0.2em; color: #e65c00; background: #fff7ed; padding: 12px 32px; border-radius: 12px; border: 2px dashed #fdba74;">${otp}</span>
+          </div>
+          
+          <p style="text-align: center; color: #64748b; font-size: 14px;">This OTP is valid for <strong>5 minutes</strong> and can only be used once.</p>
+          
+          <div style="margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 20px; text-align: center;">
+            <p style="margin: 0; font-size: 14px; color: #64748b;">If you did not request this OTP, please ignore this email.</p>
+            <p style="margin: 8px 0 0; font-weight: bold; color: #0f172a;">Team AMJ Star</p>
+          </div>
+        </div>
+      `,
+    };
+
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending OTP email:', error);
+      throw new Error('Failed to send OTP to your email');
     }
   }
 }
